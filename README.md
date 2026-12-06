@@ -1,4 +1,4 @@
-<img src="./banner-llm.png" alt="LLM Content Generator — composición abstracta inspirada en Kandinsky, con pluma, escritura y geometrías en azul petróleo y magenta. Prompt engineering, Generative AI y Groq. FER-TRK." width="100%">
+<img src="./a_refined_kandinsky_inspired_abstract_poster_in_a.png" alt="LLM Content Generator — composición abstracta inspirada en Kandinsky, con pluma, escritura y geometrías en azul petróleo y magenta. Prompt engineering, Generative AI y Groq. FER-TRK." width="100%">
 
 # LLM Content Generator
 
