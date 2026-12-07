@@ -14,6 +14,24 @@ class AppTests(unittest.TestCase):
             self.assertEqual(len(app.warning), 1)
             generate.assert_not_called()
 
+    def test_validation_reports_only_missing_fields_to_the_interface(self):
+        cases = [
+            ("", "", ["topic", "audience"]),
+            ("   ", "Estudiantes", ["topic"]),
+            ("Arte abstracto", "   ", ["audience"]),
+        ]
+        for topic, audience, missing_fields in cases:
+            with self.subTest(missing_fields=missing_fields):
+                app = AppTest.from_file("../app.py").run()
+                app.text_area[0].set_value(topic)
+                app.text_input[0].set_value(audience)
+                app.button[0].click().run()
+                intro, = (
+                    element.proto for element in app.get("bidi_component")
+                    if element.proto.component_name == "kandinsky_intro"
+                )
+                self.assertEqual(json.loads(intro.json)["missingFields"], missing_fields)
+
     def test_generation_flow_for_each_platform(self):
         for platform in ["Blog", "LinkedIn", "Instagram", "Twitter/X"]:
             with self.subTest(platform=platform):
