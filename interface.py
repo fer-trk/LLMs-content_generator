@@ -43,18 +43,37 @@ def show_intro(message, submission_number, missing_fields):
             const errorId = "content-form-validation";
             let focusedSubmission;
 
+            function labelCloudToolbar() {
+                const actions = Array.from(document.querySelectorAll(
+                    '[data-testid="stToolbarActionButton"] button'
+                ));
+                const iconActions = actions.filter(button =>
+                    !button.textContent.trim() &&
+                    button.querySelector('[data-testid="stToolbarActionButtonIcon"]')
+                );
+                const primaryAction = actions.find(button => button.textContent.trim());
+                const labels = {
+                    Fork: ["Ver el código en GitHub (abre otra pestaña)"],
+                    Share: ["Añadir o quitar de favoritos", "Editar la aplicación"],
+                }[primaryAction?.textContent.trim()];
+
+                // Cloud has different toolbar layouts for visitors and signed-in owners.
+                // Leave future layouts and labels provided by Streamlit alone.
+                if (!labels || iconActions.length !== labels.length) return;
+                iconActions.forEach((button, index) => {
+                    if (!button.getAttribute("aria-label")?.trim()) {
+                        button.setAttribute("aria-label", labels[index]);
+                    }
+                });
+            }
+
             export default function ({ parentElement, data }) {
                 document.documentElement.lang = "es";
                 const status = parentElement.querySelector(".generation-message");
                 const missing = new Set(data?.missingFields);
 
                 function updateAccessibility() {
-                    // The pinned Streamlit version renders this Cloud toolbar action without a name.
-                    const github = document.querySelector(
-                        '[data-testid="stToolbarActionButton"] button[aria-label=""]' +
-                        ':has([data-testid="stToolbarActionButtonIcon"])'
-                    );
-                    github?.setAttribute("aria-label", "Ver el código en GitHub (abre otra pestaña)");
+                    labelCloudToolbar();
 
                     const error = document.querySelector('.st-key-validation [role="alert"]');
                     if (error) error.id = errorId;
