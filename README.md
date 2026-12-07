@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./Generador LLM en acuarela abstracta.png" alt="LLM Content Generator — composición abstracta inspirada en Kandinsky, con pluma, escritura y geometrías en azul petróleo y magenta. Prompt engineering, Generative AI y Groq. FER-TRK." width="75%">
+</p>
+
 # LLM Content Generator
 
 **Generación de contenido adaptado a plataformas digitales mediante modelos de lenguaje y prompt engineering.**
@@ -19,15 +23,7 @@ Aplicación web que genera borradores en español para Blog, LinkedIn, Instagram
 
 ## Arquitectura
 
-```mermaid
-flowchart LR
-    A["Tema, plataforma, audiencia y tono"] --> B["Streamlit"]
-    B --> C["Prompt builder"]
-    C --> D["LangChain / ChatGroq"]
-    D --> E["GPT-OSS 20B en Groq"]
-    E --> F["Resultado y revisión humana"]
-    F --> G["Descarga TXT"]
-```
+<img src="./assets/architecture.svg" alt="Streamlit recoge los datos del formulario; Prompt builder genera instrucciones; LangChain y ChatGroq invocan GPT-OSS 20B en Groq; la respuesta se presenta en Streamlit para revisión humana y descarga TXT." width="100%">
 
 | Archivo | Responsabilidad |
 | --- | --- |
