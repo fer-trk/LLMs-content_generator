@@ -10,7 +10,7 @@ def load_styles():
     st.html(_STYLESHEET)
 
 
-def show_intro(message, submission_number):
+def show_intro(message, submission_number, missing_fields):
     intro = st.components.v2.component(
         "kandinsky_intro",
         isolate_styles=False,
@@ -20,13 +20,8 @@ def show_intro(message, submission_number):
                     <h1>Generador de contenido con IA</h1>
                     <p>Crea un borrador en español para tu plataforma, audiencia y tono.</p>
                 </div>
-                <div class="kandinsky-art" aria-hidden="true">
-                    <span class="arc"></span>
-                    <span class="disc"></span>
-                    <span class="wedge"></span>
-                    <span class="square"></span>
-                    <span class="line"></span>
-                </div>
+                <img class="kandinsky-art" src="./app/static/kandinsky-chalk.webp"
+                    alt="" width="1200" height="800" decoding="async">
             </div>
             <div class="generation-message" role="status"></div>
         """,
@@ -40,21 +35,84 @@ def show_intro(message, submission_number):
                 white-space: nowrap;
             }
         """,
-        js="""
+        js=r"""
+            const fields = {
+                topic: ".st-key-topic textarea",
+                audience: ".st-key-audience input",
+            };
+            const errorId = "content-form-validation";
+            let focusedSubmission;
+
             export default function ({ parentElement, data }) {
                 document.documentElement.lang = "es";
                 const status = parentElement.querySelector(".generation-message");
+                const missing = new Set(data?.missingFields);
+
+                function updateAccessibility() {
+                    // The pinned Streamlit version renders this Cloud toolbar action without a name.
+                    const github = document.querySelector(
+                        '[data-testid="stToolbarActionButton"] button[aria-label=""]' +
+                        ':has([data-testid="stToolbarActionButtonIcon"])'
+                    );
+                    github?.setAttribute("aria-label", "Ver el código en GitHub (abre otra pestaña)");
+
+                    const error = document.querySelector('.st-key-validation [role="alert"]');
+                    if (error) error.id = errorId;
+                    for (const [name, selector] of Object.entries(fields)) {
+                        const field = document.querySelector(selector);
+                        if (!field) continue;
+                        field.setAttribute("aria-required", "true");
+                        const descriptions = (field.getAttribute("aria-describedby") ?? "")
+                            .split(/\\s+/).filter(id => id && id !== errorId);
+                        if (missing.has(name) && error) {
+                            field.setAttribute("aria-invalid", "true");
+                            descriptions.push(errorId);
+                        } else {
+                            field.removeAttribute("aria-invalid");
+                        }
+                        if (descriptions.length) {
+                            field.setAttribute("aria-describedby", descriptions.join(" "));
+                        } else {
+                            field.removeAttribute("aria-describedby");
+                        }
+                    }
+                    const firstInvalid = missing.values().next().value;
+                    if (error && firstInvalid && focusedSubmission !== data.submission) {
+                        const field = document.querySelector(fields[firstInvalid]);
+                        if (field) {
+                            focusedSubmission = data.submission;
+                            field.focus({ preventScroll: true });
+                            field.scrollIntoView({ block: "nearest" });
+                        }
+                    }
+                }
+
+                // Streamlit can mount the form and the cloud toolbar after the component.
+                const observer = new MutationObserver(updateAccessibility);
+                observer.observe(document.body, { childList: true, subtree: true });
+                updateAccessibility();
+
                 status.textContent = "";
                 let frame = requestAnimationFrame(() => {
                     frame = requestAnimationFrame(() => {
                         status.textContent = data?.message ?? "";
                     });
                 });
-                return () => cancelAnimationFrame(frame);
+                return () => {
+                    observer.disconnect();
+                    cancelAnimationFrame(frame);
+                };
             }
         """,
     )
-    intro(key="intro", data={"message": message, "submission": submission_number})
+    intro(
+        key="intro",
+        data={
+            "message": message,
+            "submission": submission_number,
+            "missingFields": missing_fields,
+        },
+    )
 
 
 def copy_content(content):

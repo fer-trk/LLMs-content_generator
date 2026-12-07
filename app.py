@@ -22,10 +22,12 @@ with st.container(key="editor"):
     with st.form("content_form"):
         topic = st.text_area(
             "Tema (obligatorio)",
+            key="topic",
             placeholder="Ejemplo: beneficios de aprender inteligencia artificial",
         )
         audience = st.text_input(
             "Audiencia (obligatoria)",
+            key="audience",
             placeholder="Ejemplo: personas que están empezando a programar",
         )
         platform_column, tone_column = st.columns(2)
@@ -42,14 +44,22 @@ with st.container(key="editor"):
         submitted = st.form_submit_button("Generar contenido", type="primary")
 
 announcement = ""
+missing_fields = []
 if submitted:
     st.session_state.submission_number = st.session_state.get("submission_number", 0) + 1
-    if not topic.strip() and not audience.strip():
-        st.warning("Completa el tema y la audiencia antes de continuar.")
-    elif not topic.strip():
-        st.warning("Completa el campo Tema antes de continuar.")
-    elif not audience.strip():
-        st.warning("Completa el campo Audiencia antes de continuar.")
+    if not topic.strip():
+        missing_fields.append("topic")
+    if not audience.strip():
+        missing_fields.append("audience")
+
+    if missing_fields:
+        validation_message = {
+            ("topic", "audience"): "Completa el tema y la audiencia antes de continuar.",
+            ("topic",): "Completa el campo Tema antes de continuar.",
+            ("audience",): "Completa el campo Audiencia antes de continuar.",
+        }[tuple(missing_fields)]
+        with st.container(key="validation"):
+            st.warning(validation_message)
     else:
         prompt = build_prompt(
             topic=topic,
@@ -106,4 +116,4 @@ if "result" in st.session_state:
             st.code(result["prompt"], language="text")
 
 with intro:
-    show_intro(announcement, st.session_state.get("submission_number", 0))
+    show_intro(announcement, st.session_state.get("submission_number", 0), missing_fields)
