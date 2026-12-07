@@ -16,7 +16,8 @@ Aplicación web que genera borradores en español para Blog, LinkedIn, Instagram
 
 - Adaptación del formato y extensión mediante prompts específicos por plataforma.
 - Vista previa del contenido y del prompt utilizado.
-- Descarga del resultado como texto, validación de entradas y manejo básico de errores.
+- Copia al portapapeles y descarga del resultado como archivo de texto.
+- Validación de entradas y manejo básico de errores.
 - Conservación del último resultado en la sesión y aviso de longitud para X.
 
 [Arquitectura](#arquitectura) · [Resultados](#resultados-y-validación) · [Instalación](#instalación-y-ejecución) · [Documentación](#documentación-y-divulgación)
