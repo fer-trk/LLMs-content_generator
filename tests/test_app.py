@@ -1,3 +1,4 @@
+import json
 import unittest
 from unittest.mock import patch
 
@@ -45,6 +46,27 @@ class AppTests(unittest.TestCase):
             app.button[0].click().run()
             self.assertEqual(len(app.warning), 1)
             self.assertIn("281", app.warning[0].value)
+
+    def test_export_actions_follow_the_current_result(self):
+        first = "Círculos y color\n\n**Azul petróleo**"
+        second = "Diagonales y ritmo"
+        with patch("llm_service.generate_content", side_effect=[first, second]):
+            app = AppTest.from_file("../app.py").run()
+            self.assertFalse(app.get("download_button"))
+            app.text_area[0].set_value("Arte abstracto")
+            app.text_input[0].set_value("Estudiantes")
+
+            for content in [first, second]:
+                app.button[0].click().run()
+                copy_button, = (
+                    element.proto
+                    for element in app.get("bidi_component")
+                    if element.proto.component_name == "copy_generated_content"
+                )
+                download_button, = app.get("download_button")
+                self.assertEqual(json.loads(copy_button.json), content)
+                self.assertTrue(download_button.proto.url.endswith(".txt"))
+                self.assertTrue(download_button.proto.ignore_rerun)
 
     def test_service_failure_shows_friendly_error(self):
         with patch("llm_service.generate_content", side_effect=RuntimeError("test")):

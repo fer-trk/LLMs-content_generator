@@ -1,6 +1,7 @@
 import streamlit as st
 from dotenv import load_dotenv
 
+from interface import copy_content, load_styles, show_intro
 from llm_service import LLMConfigurationError, generate_content
 from prompt_builder import build_prompt
 
@@ -10,36 +11,45 @@ load_dotenv()
 st.set_page_config(
     page_title="Generador de contenido",
     page_icon="✍️",
-    layout="centered",
+    layout="wide",
 )
 
-st.title("Generador de contenido con IA")
-st.write(
-    "Crea contenido adaptado a una plataforma, una audiencia y un tono concretos."
-)
+load_styles()
+intro = st.container()
 
-with st.form("content_form"):
-    topic = st.text_area(
-        "Tema",
-        placeholder="Ejemplo: beneficios de aprender inteligencia artificial",
-    )
-    platform = st.selectbox(
-        "Plataforma",
-        options=["Blog", "LinkedIn", "Instagram", "Twitter/X"],
-    )
-    audience = st.text_input(
-        "Audiencia",
-        placeholder="Ejemplo: personas que están empezando a programar",
-    )
-    tone = st.selectbox(
-        "Tono",
-        options=["Profesional", "Cercano", "Divulgativo", "Inspirador"],
-    )
-    submitted = st.form_submit_button("Generar contenido", type="primary")
+with st.container(key="editor"):
+    st.header("Configura el contenido", anchor=False)
+    with st.form("content_form"):
+        topic = st.text_area(
+            "Tema (obligatorio)",
+            placeholder="Ejemplo: beneficios de aprender inteligencia artificial",
+        )
+        audience = st.text_input(
+            "Audiencia (obligatoria)",
+            placeholder="Ejemplo: personas que están empezando a programar",
+        )
+        platform_column, tone_column = st.columns(2)
+        with platform_column:
+            platform = st.selectbox(
+                "Plataforma",
+                options=["Blog", "LinkedIn", "Instagram", "Twitter/X"],
+            )
+        with tone_column:
+            tone = st.selectbox(
+                "Tono",
+                options=["Profesional", "Cercano", "Divulgativo", "Inspirador"],
+            )
+        submitted = st.form_submit_button("Generar contenido", type="primary")
 
+announcement = ""
 if submitted:
-    if not topic.strip() or not audience.strip():
+    st.session_state.submission_number = st.session_state.get("submission_number", 0) + 1
+    if not topic.strip() and not audience.strip():
         st.warning("Completa el tema y la audiencia antes de continuar.")
+    elif not topic.strip():
+        st.warning("Completa el campo Tema antes de continuar.")
+    elif not audience.strip():
+        st.warning("Completa el campo Audiencia antes de continuar.")
     else:
         prompt = build_prompt(
             topic=topic,
@@ -65,21 +75,35 @@ if submitted:
                 "prompt": prompt,
                 "platform": platform,
             }
+            announcement = (
+                f"Contenido generado para {platform}. Ya puedes copiarlo o descargarlo."
+            )
 
 if "result" in st.session_state:
     result = st.session_state["result"]
-    st.subheader(f"Contenido generado para {result['platform']}")
-    st.markdown(result["content"])
-    if result["platform"] == "Twitter/X" and len(result["content"]) > 280:
-        st.warning(
-            f"El texto tiene {len(result['content'])} caracteres y supera el límite "
-            "de 280. Acórtalo antes de publicar o vuelve a generar."
-        )
-    st.download_button(
-        "Descargar como texto",
-        data=result["content"],
-        file_name="contenido_generado.txt",
-        mime="text/plain",
-    )
-    with st.expander("Ver el prompt utilizado"):
-        st.code(result["prompt"], language="text")
+    content = result["content"]
+    with st.container(key="generated"):
+        st.header(f"Contenido generado para {result['platform']}", anchor=False)
+        if result["platform"] == "Twitter/X" and len(content) > 280:
+            st.warning(
+                f"El texto tiene {len(content)} caracteres y supera el límite "
+                "de 280. Acórtalo antes de publicar o vuelve a generar."
+            )
+        copy_column, download_column = st.columns(2)
+        with copy_column:
+            copy_content(content)
+        with download_column:
+            st.download_button(
+                "Descargar como texto (.txt)",
+                data=content,
+                file_name="contenido_generado.txt",
+                mime="text/plain",
+                on_click="ignore",
+                width="stretch",
+            )
+        st.markdown(content)
+        with st.expander("Ver el prompt utilizado"):
+            st.code(result["prompt"], language="text")
+
+with intro:
+    show_intro(announcement, st.session_state.get("submission_number", 0))

@@ -1,0 +1,24 @@
+[client]
+toolbarMode = "viewer"
+
+[theme]
+base = "light"
+font = "sans-serif"
+headingFont = "serif"
+baseRadius = "0.5rem"
+buttonRadius = "0.5rem"
+showWidgetBorder = true
+primaryColor = "#8B1453"
+backgroundColor = "#FFF9EF"
+secondaryBackgroundColor = "#F2EBDF"
+textColor = "#102E36"
+linkColor = "#075C73"
+borderColor = "#736659"
+
+[theme.dark]
+primaryColor = "#F98BB6"
+backgroundColor = "#10242D"
+secondaryBackgroundColor = "#1D3540"
+textColor = "#FFF4DD"
+linkColor = "#9DDDF0"
+borderColor = "#A49B8A"
